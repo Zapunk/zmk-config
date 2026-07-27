@@ -1,5 +1,6 @@
 /*
  * ZMK keymap — Lily58 (54 keys used out of 58 matrix positions)
+ * Base layer: Colemak Mod-DH (matrix variant)
  * Behaviors: homerow mods (hm), hold-tap number row (num_sym)
  * Layers: base(0), symbols(1), nav(2), adjust(3, via tri-layer 1+2), numpad(4)
  */
@@ -136,6 +137,30 @@
                 <&macro_release &kp LALT>;
         };
 
+        switch_lang_mac: switch_lang_mac {
+            // One key = switch OS input language (Ctrl+Space, macOS) AND flip
+            // the firmware layer between Colemak-DH (layer 0) and QWERTY-RU
+            // (layer 5). Bound at the SAME physical position in both layers,
+            // so pressing it again from layer 5 flips both back to layer 0.
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_tap &kp LC(SPACE)>,
+                <&macro_tap &tog 5>;
+        };
+
+        switch_lang_lin: switch_lang_lin {
+            // Same idea as switch_lang_mac, but for the Linux language-switch
+            // combo (Left Alt + Left Shift) instead of Ctrl+Space.
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press &kp LALT>,
+                <&macro_tap &kp LSHIFT>,
+                <&macro_release &kp LALT>,
+                <&macro_tap &tog 5>;
+        };
+
     };
 
 
@@ -146,19 +171,27 @@
 
         base_layer {
             // ------------------------------------------------------------------------------------------------------------
+            // Colemak Mod-DH (matrix) — designed for split/ortho boards, so the "Wide" ANSI
+            // letter-shift is NOT applied here: Wide exists to fake a hand gap on one-piece
+            // keyboards, and this Lily58 already has a real physical gap between col 6/7.
+            // Using true Wide on top of that gap would waste a column (leave it empty) for
+            // no benefit, so this is the correct/standard split-keyboard mapping.
+            //
             // |  ESC  |  1/!  |  2/@ |  3/#  |  4/$  |  5/%  |                   |  6/^  |  7/&  |  8/*  |  9/( |  0/)  | BSPC |
-            // |  TAB  |   Q   |   W  |   E   |   R   |   T   |                   |   Y   |   U   |   I   |  O   |   P   | \/|  |
-            // |Mac Lan|A/Ctrl |S/Alt |D/Gui  |F/Shift|   G   |                   |   H   |J/Shift|K/Gui  |L/Alt |;/Ctrl | '    |
-            // |Lin Lan|   Z   |   X  |   C   |   V   |   B   |  n/a   |  |  n/a  |   N   |   M   |   ,   |   .  |   [   |  ]   |
+            // |  TAB  |   Q   |   W  |   F   |   P   |   B   |                   |   J   |   L   |   U   |  Y   |   ;   | \/|  |
+            // |Mac Lan|A/Ctrl |R/Alt |S/Gui  |T/Shift|   G   |                   |   M   |N/Shift|E/Gui  |I/Alt |O/Ctrl | '    |
+            // |Lin Lan|   X   |   C  |   D   |   V   |   Z   |  n/a   |  |  n/a  |   K   |   H   |   ,   |   .  |   /   |  [   |
             //                        |  ALT  |  SYM  | SPACE |  n/a   |  |  n/a  | ENTER |  NAV  |  NUM  |
             // Note: hold digit -> shifted symbol (e.g. hold 1 -> "!", tap 1 -> "1")
+            // Note: homerow mods stay on the SAME physical keys as before (A/R/S/T left,
+            // N/E/I/O right) — only the letters printed/typed on those keys changed.
 
             display-name = "Base";
             bindings = <
 &kp ESC            &num_sym EXCL N1  &num_sym AT N2  &num_sym HASH N3  &num_sym DLLR N4   &num_sym PRCNT N5                          &num_sym CARET N6  &num_sym AMPS N7  &num_sym STAR N8  &num_sym LPAR N9  &num_sym RPAR N0    &kp BSPC
-&kp TAB            &kp Q             &kp W           &kp E             &kp R              &kp T                                      &kp Y              &kp U             &kp I             &kp O             &kp P               &num_sym PIPE BSLH
-&kp LC(SPACE)      &hm LCTRL A       &hm LALT S      &hm LGUI D        &hm LSHIFT F       &kp G                                      &kp H              &hm RSHIFT J      &hm RGUI K        &hm RALT L        &hm RCTRL SEMI      &kp SQT
-&kp LA(LSHIFT)     &kp Z             &kp X           &kp C             &kp V              &kp B       &none                  &none   &kp N              &kp M             &kp COMMA         &kp DOT           &kp LBKT            &kp RBKT
+&kp TAB            &kp Q             &kp W           &kp F             &kp P              &kp B                                      &kp J              &kp L             &kp U             &kp Y             &kp SEMI            &num_sym PIPE BSLH
+&switch_lang_mac   &hm LCTRL A       &hm LALT R      &hm LGUI S        &hm LSHIFT T       &kp G                                      &kp M              &hm RSHIFT N      &hm RGUI E        &hm RALT I        &hm RCTRL O         &kp SQT
+&switch_lang_lin   &kp X             &kp C           &kp D             &kp V              &kp Z       &none                  &none   &kp K              &kp H             &kp COMMA         &kp DOT           &kp FSLH            &kp RBRC
                                                      &kp LGUI          &mo 1              &kp SPACE   &none                  &none   &kp ENTER          &mo 2             &mo 4
             >;
         };
@@ -240,6 +273,33 @@
             >;
         };
 
+        qwerty_ru_layer {
+            // ------------------------------------------------------------------------------------------------------------
+            // Plain QWERTY passthrough — use this layer while your OS input language
+            // is set to standard ЙЦУКЕН. Physical keys send the SAME codes as stock
+            // QWERTY, so ЙЦУКЕН (which expects standard physical positions) types
+            // normally with no new Russian layout to learn.
+            // Toggle this layer with one of your 6 hardware toggle switches — flip
+            // it at the same time you switch OS language (Win+Space / Ctrl+Shift).
+            //
+            // |  ESC  |  1/!  |  2/@ |  3/#  |  4/$  |  5/%  |                   |  6/^  |  7/&  |  8/*  |  9/( |  0/)  | BSPC |
+            // |  TAB  |   Q   |   W  |   E   |   R   |   T   |                   |   Y   |   U   |   I   |  O   |   P   | \/|  |
+            // |Mac Lan|A/Ctrl |S/Alt |D/Gui  |F/Shift|   G   |                   |   H   |J/Shift|K/Gui  |L/Alt |;/Ctrl | '    |
+            // |Lin Lan|   Z   |   X  |   C   |   V   |   B   |  n/a   |  |  n/a  |   N   |   M   |   ,   |   .  |   [   |  ]   |
+            //                        |  ALT  |  SYM  | SPACE |  n/a   |  |  n/a  | ENTER |  NAV  |  NUM  |
+            // Note: homerow mods stay on the SAME physical keys as the Colemak-DH
+            // layer — only which letter each key TYPES changes back to stock QWERTY.
+
+            display-name = "QWERTY (RU)";
+            bindings = <
+&kp ESC            &num_sym EXCL N1  &num_sym AT N2  &num_sym HASH N3  &num_sym DLLR N4   &num_sym PRCNT N5                          &num_sym CARET N6  &num_sym AMPS N7  &num_sym STAR N8  &num_sym LPAR N9  &num_sym RPAR N0    &kp BSPC
+&kp TAB            &kp Q             &kp W           &kp E             &kp R              &kp T                                      &kp Y              &kp U             &kp I             &kp O             &kp P               &num_sym PIPE BSLH
+&switch_lang_mac   &hm LCTRL A       &hm LALT S      &hm LGUI D        &hm LSHIFT F       &kp G                                      &kp H              &hm RSHIFT J      &hm RGUI K        &hm RALT L        &hm RCTRL SEMI      &kp SQT
+&switch_lang_lin   &kp Z             &kp X           &kp C             &kp V              &kp B       &none                  &none   &kp N              &kp M             &kp COMMA         &kp DOT           &kp LBKT            &kp RBKT
+                                                     &kp LGUI          &mo 1              &kp SPACE   &none                  &none   &kp ENTER          &mo 2             &mo 4
+            >;
+        };
+
     };
 
 
@@ -257,3 +317,11 @@
     };
 
 };
+
+/*
+ * Language switching is now fully handled by the switch_lang_mac /
+ * switch_lang_lin macros bound at the "Mac Lan" / "Lin Lan" key position
+ * (same physical key you already used for LC(SPACE)). One press = OS
+ * language flips AND the firmware layer flips between Colemak-DH (0) and
+ * QWERTY-RU (5) — no separate hardware toggle switch needed for this.
+ */
